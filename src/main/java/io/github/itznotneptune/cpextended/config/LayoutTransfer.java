@@ -191,6 +191,7 @@ public final class LayoutTransfer {
 		List<String> names = new ArrayList<>();
 		for (JsonObject w : windows) {
 			w.addProperty("id", fresh("window", used, taken));
+			w.remove("hidden"); // an imported window is always shown, so it can be found
 			if (!w.has("tabs")) w.add("tabs", new JsonArray());
 			Map<String, String> renamed = new HashMap<>();
 			for (JsonElement te : w.getAsJsonArray("tabs")) {

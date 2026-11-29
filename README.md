@@ -18,7 +18,7 @@ Author: Neptune. License: LGPL-3.0-only (see `LICENSE` and `COPYING`).
 Client-side only. Other Minecraft or Chat Patches versions aren't supported, and the game refuses to start with them.
 
 ## Opening the settings
-- Bind **"Open Chat Patches Extended settings"** in Options → Controls → Key Binds. It's in the "Chat Patches Extended" category at the end of the list and is unbound by default.
+- Bind **"Open Chat Patches Extended settings"** in Options → Controls → Key Binds. It's in the "Chat Patches Extended" category at the end of the list and is unbound by default. The same category has **"Show hidden chat windows"** (see *Hiding a window* below).
 - Or, with Mod Menu installed, use the mod's settings button.
 
 ## Windows and tabs
@@ -36,6 +36,12 @@ Client-side only. Other Minecraft or Chat Patches versions aren't supported, and
   - **A regex can't freeze the game.** Regex filters use RE2/J, which never backtracks, and a pattern is rejected if it expands to more than 1,000 steps (for example `(a{1000}){1000}`); the settings say "Regex too complex". An invalid regex is shown with the reason and can't be saved.
 - A tab with an invalid filter (for example an empty pattern or a broken regex edited into the file) is **suspended**: its history stays visible but it receives nothing new. The settings show why.
 
+## Hiding a window
+- **Hide** gets a window out of the way for now: in the settings list (**Hide** / **Show** next to the window), on the window's screen (**Visible: Yes/No**), or from its right-click menu.
+- **A hidden window isn't drawn, but keeps working.** Its tabs still receive messages and count them as unread, and messages it hides stay out of the main chat. That's the difference from turning a window **Off**: a disabled window still collects messages but stops hiding them, so new ones appear in the main chat again.
+- **Show it again** with **Show** in the settings, **Show hidden windows** in any visible window's right-click menu, or the **"Show hidden chat windows"** key (unbound by default; it works with no screen open). Hidden windows stay hidden after a restart until you show them.
+- An imported window is always shown.
+
 ## Importing and exporting windows and tabs
 - **Export** everything (main settings → **Import / Export...** → **Export everything...**), one window (**Export window...** on its screen) or one tab (**Export tab...** on its screen). Then **Copy to clipboard** to paste it anywhere, or **Save to file** to keep it in `config/cpextended-exports/`. A tab is exported as saved, so save first to include changes you just made.
 - **Import** from **Import / Export...**: **Paste from clipboard**, or click a saved file in the list (newest first; **Open exports folder** shows them). You're shown what will be added and asked to confirm.
@@ -43,17 +49,18 @@ Client-side only. Other Minecraft or Chat Patches versions aren't supported, and
 - An export that's damaged or edited into something invalid (for example a broken regex) is refused with the reason, and nothing is added. Something with an invalid filter can't be exported in the first place. Exports work between the Minecraft 26.2 and 1.21.11 versions of this mod.
 
 ## Using windows in game
-- **With chat closed**, windows show their newest lines, fading like the vanilla chat. They're hidden by F1, by Chat Visibility: Hidden, and when disabled.
+- **With chat closed**, windows show their newest lines, fading like the vanilla chat. They're hidden by F1, by Chat Visibility: Hidden, when disabled, and when you hide them.
 - **With chat open** (the chat input box stays focused):
   - **Click a tab** to select it; selecting it clears its unread count.
   - **Drag the strip background** to move a window; **drag the bottom-right grip** to resize it. Positions are saved.
   - **Scroll** with the mouse wheel or the scrollbar. Each window scrolls independently.
   - **Drag a tab** onto another window's tab strip to move it there. Drop it on empty space to put it in a new window. Dropping on the chat input, on Chat Patches' controls or on another window's body cancels, and so does Esc.
   - When tabs don't fit, use the strip's **arrows** or the wheel over the strip. An arrow turns yellow if a tab scrolled out of view has unread messages, and red if one is suspended.
+  - **Right-click a window** for its menu: **Bring to front**, **Send to back**, **Reset size** (the size a new window gets; the position is kept), **Mark all as read**, **Hide window**, **Show hidden windows** (when any are hidden) and **Window settings...**. Right-clicking a tab also offers **Tab settings...**. Click outside the menu to close it.
 - Clicking a window brings it to the front. Clicks on the chat input, Chat Patches' search field, buttons and context menu always go to them, never to a window.
 
 ## Unread indicators
-A tab counts messages that arrived while it wasn't selected, or while its window was hidden (disabled, F1, Chat Visibility). The count clears when you select the tab, or when its window becomes visible while the tab is selected. Restored history never counts as unread.
+A tab counts messages that arrived while it wasn't selected, or while its window wasn't shown (hidden, disabled, F1, Chat Visibility). The count clears when you select the tab, or when its window becomes visible while the tab is selected. Restored history never counts as unread.
 
 ## Hiding messages safely
 Turning on **Hide from main chat** for a tab keeps matching messages out of the main chat; you read them in that tab.

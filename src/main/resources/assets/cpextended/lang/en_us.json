@@ -12,6 +12,7 @@
   "cpextended.window.empty": "(no messages)",
   "key.category.cpextended.main": "Chat Patches Extended",
   "key.cpextended.open_config": "Open configuration",
+  "key.cpextended.show_hidden": "Show hidden chat windows",
   "cpextended.gui.title": "Chat Patches Extended",
   "cpextended.gui.state.normal": "Settings are saved to config/cpextended.json",
   "cpextended.gui.state.no_save": "Saving disabled: cpextended.json can't be used as is",
@@ -86,5 +87,19 @@
   "cpextended.gui.export.save": "Save to file",
   "cpextended.gui.mode.literal": "Literal (ab): matches this exact text anywhere in the message. Click to use a regular expression (.*).",
   "cpextended.gui.mode.regex": "Regex (.*): a regular expression, matched anywhere in the message (use ^ and $ to anchor). Backreferences and lookarounds aren't supported. Click to match the text literally (ab).",
-  "cpextended.gui.restore.tooltip": "Messages Chat Patches restores from its chat log when the game starts are routed to this tab too, and hidden from the main chat if this tab hides. A message that was visible when it first arrived can be hidden after a restart this way."
+  "cpextended.gui.restore.tooltip": "Messages Chat Patches restores from its chat log when the game starts are routed to this tab too, and hidden from the main chat if this tab hides. A message that was visible when it first arrived can be hidden after a restart this way.",
+  "cpextended.gui.hide": "Hide",
+  "cpextended.gui.show": "Show",
+  "cpextended.gui.visible": "Visible: %s",
+  "cpextended.gui.hide.tooltip": "Hide a window to get it out of the way for now. It keeps receiving its messages, and messages it hides stay out of the main chat (with Off, new messages show in the main chat again). Show it again here, from any window's right-click menu, or with the \"Show hidden chat windows\" key.",
+  "cpextended.menu.bring_front": "Bring to front",
+  "cpextended.menu.send_back": "Send to back",
+  "cpextended.menu.reset_size": "Reset size",
+  "cpextended.menu.mark_read": "Mark all as read",
+  "cpextended.menu.hide": "Hide window",
+  "cpextended.menu.show_hidden": "Show hidden windows (%s)",
+  "cpextended.menu.window_settings": "Window settings...",
+  "cpextended.menu.tab_settings": "Tab settings...",
+  "cpextended.toast.hidden.title": "Window hidden",
+  "cpextended.toast.hidden.body": "Show it again from the settings or any window's right-click menu"
 }

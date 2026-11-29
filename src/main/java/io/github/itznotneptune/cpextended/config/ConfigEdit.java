@@ -70,6 +70,57 @@ public sealed interface ConfigEdit {
 		}
 	}
 
+	/**
+	 * Hides or shows a window. A hidden window isn't drawn, but unlike a disabled one it still routes and hides
+	 * messages from the main chat. Showing it again removes the key, so the file stays as it was before hiding.
+	 */
+	record SetWindowHidden(String windowId, boolean hidden) implements ConfigEdit {
+		public Result apply(JsonObject root, ExtendedConfig view) {
+			ExtendedConfig.Window w = view.window(windowId);
+			if (w == null || w.suspended()) return Result.missing("window " + windowId);
+			if (hidden) w.raw().addProperty("hidden", true);
+			else w.raw().remove("hidden");
+			return Result.OK;
+		}
+	}
+
+	/** Shows every hidden window. */
+	record ShowAllWindows() implements ConfigEdit {
+		public Result apply(JsonObject root, ExtendedConfig view) {
+			for (ExtendedConfig.Window w : view.windows()) if (!w.suspended() && w.hidden()) w.raw().remove("hidden");
+			return Result.OK;
+		}
+	}
+
+	/** The size a new window gets (screen fractions). */
+	double DEFAULT_WIDTH = 0.30, DEFAULT_HEIGHT = 0.25;
+
+	/** Resets a window to the default size, keeping its position (it's kept on screen when drawn). */
+	record ResetSize(String windowId) implements ConfigEdit {
+		public Result apply(JsonObject root, ExtendedConfig view) {
+			ExtendedConfig.Window w = view.window(windowId);
+			if (w == null || w.suspended()) return Result.missing("window " + windowId);
+			w.raw().addProperty("width", DEFAULT_WIDTH);
+			w.raw().addProperty("height", DEFAULT_HEIGHT);
+			return Result.OK;
+		}
+	}
+
+	/** Sends a window behind all others (the start of the windows array, Q34). */
+	record SendToBack(String windowId) implements ConfigEdit {
+		public Result apply(JsonObject root, ExtendedConfig view) {
+			ExtendedConfig.Window w = view.window(windowId);
+			if (w == null || w.suspended()) return Result.missing("window " + windowId);
+			JsonArray arr = root.getAsJsonArray("windows");
+			removeIdentity(arr, w.raw());
+			JsonArray reordered = new JsonArray();
+			reordered.add(w.raw());
+			reordered.addAll(arr);
+			root.add("windows", reordered);
+			return Result.OK;
+		}
+	}
+
 	/** Brings a window to the front: the windows array order is the stacking order (Q34), back to front. */
 	record BringToFront(String windowId) implements ConfigEdit {
 		public Result apply(JsonObject root, ExtendedConfig view) {

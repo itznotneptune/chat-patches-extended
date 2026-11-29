@@ -57,7 +57,7 @@ public final class WindowRenderer {
 		if (o.chatVisibility().get() == ChatVisiblity.HIDDEN) return;
 		RenderSupport.Look look = RenderSupport.look(cfg.appearance());
 		for (ExtendedConfig.Window w : cfg.windows()) { // array order = stacking order, back to front (Q34)
-			if (w.suspended() || !w.enabled()) continue;
+			if (!w.drawn()) continue;
 			countDraw(g, w.id());
 			hudPathDraws++;
 			drawWindow(g, mc, look, w);

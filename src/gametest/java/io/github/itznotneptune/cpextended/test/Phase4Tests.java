@@ -822,7 +822,9 @@ final class Phase4Tests {
 		m.put("categoryLabel", k.getCategory().label().getString());
 		boolean registered = onClient(() -> Arrays.asList(Minecraft.getInstance().options.keyMappings).contains(k));
 		m.put("inOptionsKeyMappings", registered);
-		boolean editModeKey = onClient(() -> Arrays.stream(Minecraft.getInstance().options.keyMappings).filter(x -> x.getName().startsWith("key.cpextended")).count()) == 1;
+		// no edit-mode key: only "open settings" and "show hidden windows"
+		boolean editModeKey = onClient(() -> Arrays.stream(Minecraft.getInstance().options.keyMappings).filter(x -> x.getName().startsWith("key.cpextended"))
+				.map(KeyMapping::getName).sorted().toList()).equals(List.of("key.cpextended.open_config", "key.cpextended.show_hidden"));
 		m.put("onlyOneExtendedKey", editModeKey);
 		ctx.setScreen(() -> new KeyBindsScreen(null, Minecraft.getInstance().options));
 		t.waitT(10);

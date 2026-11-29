@@ -31,7 +31,7 @@ import java.util.Map;
  * The P10 chat-open path: drawn from {@code ScreenEvents.beforeRender} of the {@link ChatScreen}, followed by
  * {@code GuiGraphics.nextStratum()}, so window backgrounds and text sit beneath everything the chat screen draws (main
  * chat lines, input, suggestions, Chat Patches' UI). Drawn under F1 (Q26); not under Chat Visibility: Hidden or for
- * disabled windows. Each window shows a tab strip (unread badges, error markers, save-lock icon), its body at full
+ * disabled or hidden windows. Each window shows a tab strip (unread badges, error markers, save-lock icon), its body at full
  * opacity with independent scrolling, a scrollbar and a resize grip. The layouts drawn in a frame are what input
  * hit-testing uses (V-54).
  */
@@ -85,7 +85,7 @@ public final class ChatOpenRenderer {
 	/** Whether the chat-open path draws a window now (Q26: F1 doesn't matter here). */
 	public static boolean drawnWithChatOpen(ExtendedConfig cfg, ExtendedConfig.Window w) {
 		Minecraft mc = Minecraft.getInstance();
-		return cfg.enabled() && !w.suspended() && w.enabled() && mc.options.chatVisibility().get() != ChatVisiblity.HIDDEN;
+		return cfg.enabled() && w.drawn() && mc.options.chatVisibility().get() != ChatVisiblity.HIDDEN;
 	}
 
 	/** beforeRender of the ChatScreen: draws every visible window back to front, then moves to the next stratum. */
@@ -318,6 +318,12 @@ public final class ChatOpenRenderer {
 	 * in the same frame (Phase 0 F-3).
 	 */
 	public static void renderTooltip(ChatScreen screen, GuiGraphics g, int mx, int my) {
+		if (io.github.itznotneptune.cpextended.ui.WindowMenu.isOpen()) { // the window menu is above everything, and no tooltip shows under it
+			String open = io.github.itznotneptune.cpextended.ui.WindowMenu.windowId();
+			boolean drawn = lastLayouts.stream().anyMatch(l -> l.windowId().equals(open));
+			io.github.itznotneptune.cpextended.ui.WindowMenu.render(g, Minecraft.getInstance().font, mx, my, drawn);
+			if (io.github.itznotneptune.cpextended.ui.WindowMenu.isOpen()) return;
+		}
 		String dragged = io.github.itznotneptune.cpextended.ui.ChatScreenInput.draggedTabLabel();
 		if (dragged != null) { // the tab being dragged follows the cursor, above everything
 			Font f = Minecraft.getInstance().font;

@@ -134,6 +134,7 @@ public final class ConfigParser {
 			issues.add(where + " duplicates window id '" + id + "' (kept, suspended)");
 		}
 		boolean enabled = bool(w, "enabled", true, issues, where + ".enabled");
+		boolean hidden = bool(w, "hidden", false, issues, where + ".hidden");
 		ExtendedConfig.Anchor anchor = ExtendedConfig.Anchor.TOP_LEFT;
 		JsonElement a = w.get("anchor");
 		if (a != null) {
@@ -164,7 +165,7 @@ public final class ConfigParser {
 		if (selected != null && tabs.stream().noneMatch(t -> selected.equals(t.id()))) {
 			issues.add(where + ".selectedTab '" + selected + "' not found; the first tab is shown (value kept)");
 		}
-		return new ExtendedConfig.Window(w, id, enabled, anchor, x, y, width, height, selected, List.copyOf(tabs), List.copyOf(errors), index);
+		return new ExtendedConfig.Window(w, id, enabled, hidden, anchor, x, y, width, height, selected, List.copyOf(tabs), List.copyOf(errors), index);
 	}
 
 	private static ExtendedConfig.Tab tab(JsonObject t, String where, List<String> issues) {

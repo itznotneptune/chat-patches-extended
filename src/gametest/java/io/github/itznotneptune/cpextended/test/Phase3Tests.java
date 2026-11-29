@@ -480,12 +480,14 @@ final class Phase3Tests {
 		click(two.x() + 3, two.y() + 5, 0);
 		m.put("tabSelected", "pa2".equals(onClient(() -> mgr().config().window("p3-a").selectedTab())));
 		click(layout("p3-a").tabs().get(0).x() + 3, a.strip()[1] + 5, 0);
-		// right-click on the body: consumed, no context menu
+		// right-click on the body: consumed, opens the window's own menu (never Chat Patches' context menu)
 		double[] fp = freePoint("p3-a");
 		int v0 = TestCounters.VANILLA_CLICKS.get();
 		click(fp[0], fp[1], 1);
 		m.put("rightClickVanillaCalls", TestCounters.VANILLA_CLICKS.get() - v0);
-		m.put("noContextMenu", !onClient(() -> ChatPatchesAdapter.get().isContextMenuOpen((ChatScreen) Minecraft.getInstance().gui.screen())));
+		m.put("noContextMenu", !onClient(() -> ChatPatchesAdapter.get().isContextMenuOpen((ChatScreen) Minecraft.getInstance().gui.screen()))
+				&& "p3-a".equals(onClient(io.github.itznotneptune.cpextended.ui.WindowMenu::windowId)));
+		ctx.runOnClient(c -> io.github.itznotneptune.cpextended.ui.WindowMenu.close());
 		// middle button passes through
 		int v1 = TestCounters.VANILLA_CLICKS.get();
 		click(fp[0], fp[1], 2);

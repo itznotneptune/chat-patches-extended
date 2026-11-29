@@ -27,7 +27,7 @@ public final class UnreadTracker {
 
 	public static boolean visibleForUnread(ExtendedConfig cfg, ExtendedConfig.Window w) {
 		Minecraft mc = Minecraft.getInstance();
-		if (!cfg.enabled() || w.suspended() || !w.enabled()) return false;
+		if (!cfg.enabled() || !w.drawn()) return false;
 		if (mc.options.chatVisibility().get() == ChatVisiblity.HIDDEN) return false;
 		return !(mc.gui.hud.isHidden() && !(mc.gui.screen() instanceof ChatScreen));
 	}

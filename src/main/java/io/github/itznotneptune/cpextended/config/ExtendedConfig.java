@@ -30,12 +30,16 @@ public record ExtendedConfig(JsonObject raw, int schemaVersion, boolean newerSch
 	/**
 	 * A window. Geometry is in screen fractions relative to {@code anchor}; it is clamped only when drawn, never in the
 	 * file. {@code stackIndex} is the window's position in the file's array, which is its stacking order (Q34, back to
-	 * front).
+	 * front). {@code hidden} only stops the window being drawn: unlike {@code enabled}, it still routes and hides
+	 * messages from the main chat (its tabs keep receiving and counting unread).
 	 */
-	public record Window(JsonObject raw, @Nullable String id, boolean enabled, Anchor anchor, double x, double y, double width, double height,
+	public record Window(JsonObject raw, @Nullable String id, boolean enabled, boolean hidden, Anchor anchor, double x, double y, double width, double height,
 			@Nullable String selectedTab, List<Tab> tabs, List<String> errors, int stackIndex) {
 		/** Unreadable (no usable id) or a later duplicate: kept as stored, never drawn, its tabs never route. */
 		public boolean suspended() { return id == null || errors.contains(ConfigParser.DUPLICATE_WINDOW); }
+
+		/** Whether the window is drawn at all (enabled, readable and not hidden). */
+		public boolean drawn() { return !suspended() && enabled && !hidden; }
 
 		/** The tab shown: the selected one, or the first tab when the selection is unknown (§7.3). */
 		public @Nullable Tab shownTab() {

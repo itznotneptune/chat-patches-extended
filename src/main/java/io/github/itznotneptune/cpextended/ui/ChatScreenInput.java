@@ -27,7 +27,8 @@ import java.util.Arrays;
  * Precedence: an open Chat Patches context menu passes every click; then any visible protected region passes; then the
  * topmost unobstructed Extended window may consume (and comes to the front, Q30a); otherwise the event passes.
  * Left button: tab select, window move (strip background), resize (grip), scrollbar, text clicks via vanilla's handler.
- * Right button over a window: consumed, no action. Other buttons pass. A consumed event never reaches the screen, so the
+ * Right button over a window: consumed, opens the window's menu ({@link WindowMenu}); while that menu is open it takes
+ * precedence over everything, and a press outside it closes it first. Other buttons pass. A consumed event never reaches the screen, so the
  * chat input keeps focus, text, selection and cursor. Drags are captured until release and cancelled when the screen
  * closes (the window keeps its last committed geometry). A press on a tab selects it on release unless the pointer
  * moved: then it's a tab drag, resolved on release by Q33 (first match wins): another window's topmost unobstructed strip
@@ -61,20 +62,30 @@ public final class ChatScreenInput {
 			ScreenMouseEvents.allowMouseScroll(screen).register(ChatScreenInput::allowScroll);
 			ScreenMouseEvents.allowMouseDrag(screen).register(ChatScreenInput::allowDrag);
 			ScreenMouseEvents.allowMouseRelease(screen).register(ChatScreenInput::allowRelease);
-			ScreenEvents.remove(screen).register(s -> cancelDrag("screen closed"));
+			ScreenEvents.remove(screen).register(s -> {
+				cancelDrag("screen closed");
+				WindowMenu.close();
+			});
 		});
 	}
 
 	static boolean allowClick(Screen screen, MouseButtonEvent e) {
 		ChatScreen s = (ChatScreen) screen;
 		double x = e.x(), y = e.y();
+		if (WindowMenu.isOpen() && WindowMenu.click(x, y, e.button())) {
+			consumedClicks++;
+			return false;
+		}
 		if (ChatPatchesAdapter.get().isContextMenuOpen(s)) return true; // Chat Patches closes or uses its menu
 		if (HitTester.protectedRegion(s, x, y) != null) return true;
 		ChatOpenRenderer.Layout top = ChatOpenRenderer.topAt(x, y);
 		if (top == null) return true;
 		int button = e.button();
-		if (button == 1) { // right: consumed, no action (no Chat Patches context menu for a window area)
+		if (button == 1) { // right: the window's own menu (never Chat Patches' context menu for a window area)
 			consumedClicks++;
+			String tabId = null;
+			for (ChatOpenRenderer.TabSlot slot : top.tabs()) if (slot.contains(x, y)) tabId = slot.tabId();
+			WindowMenu.open(top.windowId(), tabId, x, y, s.width, s.height);
 			return false;
 		}
 		if (button != 0) return true; // middle and side buttons pass through
@@ -121,6 +132,10 @@ public final class ChatScreenInput {
 
 	static boolean allowScroll(Screen screen, double x, double y, double horizontal, double vertical) {
 		ChatScreen s = (ChatScreen) screen;
+		if (WindowMenu.isOpen()) {
+			if (WindowMenu.inside(x, y)) return false;
+			WindowMenu.close();
+		}
 		if (ChatPatchesAdapter.get().isContextMenuOpen(s)) return true;
 		if (HitTester.protectedRegion(s, x, y) != null) return true;
 		ChatOpenRenderer.Layout top = ChatOpenRenderer.topAt(x, y);

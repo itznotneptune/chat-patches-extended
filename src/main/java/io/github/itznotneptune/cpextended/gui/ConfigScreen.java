@@ -84,11 +84,17 @@ public final class ConfigScreen extends BaseScreen {
 			ExtendedConfig.Window w = windows.get(i);
 			int ry = top + (i - page * per) * ROW;
 			String id = w.id();
-			Button open = addRenderableWidget(Button.builder(Component.literal(label(w)), b -> {
+			String shownLabel = label(w) + (w.hidden() && !w.suspended() ? " (hidden)" : "");
+			Button open = addRenderableWidget(Button.builder(Component.literal(font.plainSubstrByWidth(shownLabel, 178)), b -> {
 				if (id != null) minecraft.gui.setScreen(new WindowScreen(this, id));
-			}).bounds(width / 2 - 154, ry, 230, 20).build());
-			open.setTooltip(Tooltip.create(Component.literal(label(w) + (id != null ? "\nInternal id: " + id : ""))));
+			}).bounds(width / 2 - 154, ry, 186, 20).build());
+			open.setTooltip(Tooltip.create(Component.literal(shownLabel + (id != null ? "\nInternal id: " + id : ""))));
 			open.active = id != null && !w.suspended();
+			Button hide = addRenderableWidget(Button.builder(Component.translatable(w.hidden() ? "cpextended.gui.show" : "cpextended.gui.hide"), b -> {
+				if (id != null) apply(new ConfigEdit.SetWindowHidden(id, !w.hidden()));
+			}).bounds(width / 2 + 36, ry, 42, 20).build());
+			hide.setTooltip(Tooltip.create(Component.translatable("cpextended.gui.hide.tooltip")));
+			hide.active = open.active;
 			Button toggle = addRenderableWidget(Button.builder(Component.translatable(w.enabled() ? "cpextended.gui.on" : "cpextended.gui.off"), b -> {
 				if (id != null) apply(new ConfigEdit.SetWindowEnabled(id, !w.enabled()));
 			}).bounds(width / 2 + 80, ry, 74, 20).build());
@@ -169,7 +175,7 @@ public final class ConfigScreen extends BaseScreen {
 	private void addWindow() {
 		ConfigManager m = ConfigManager.get();
 		String id = m.unusedId("window");
-		ConfigManager.EditOutcome o = m.edit(new ConfigEdit.AddWindow(id, 0.05, 0.10, 0.30, 0.25));
+		ConfigManager.EditOutcome o = m.edit(new ConfigEdit.AddWindow(id, 0.05, 0.10, ConfigEdit.DEFAULT_WIDTH, ConfigEdit.DEFAULT_HEIGHT));
 		report(o);
 		if (o.applied()) minecraft.gui.setScreen(new WindowScreen(this, id));
 		else rebuildWidgets();
